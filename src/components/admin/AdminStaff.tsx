@@ -217,7 +217,7 @@ const AdminStaff = () => {
             </table>
           </div>
           <p className="text-xs text-muted-foreground font-sans">
-            What each role can change is also protected on the server: waiters only handle their own orders, Kitchen only food, Bar only drinks, Receptionist bookings and billing.
+            What each role can change is also protected on the server: waiters see new unassigned orders, handle their own orders, and serve checked-in rooms; Kitchen only food, Bar only drinks, Receptionist bookings and billing.
           </p>
           <Button onClick={savePerms} disabled={savingPerms || loading || !!loadError} className="font-sans gap-2">
             {savingPerms ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}Save page access

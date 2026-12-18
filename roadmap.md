@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Give waiters live table and checked-in room service, order acceptance, delivery, payment, and printing
 - [x] Build and verify the dedicated Admin Panel sign-in and access feedback
 - [ ] Repair administrator access and permission loading
 - [ ] Align Staff & Roles and Settings account management, with safe errors and retries

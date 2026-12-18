@@ -37,6 +37,7 @@ import AdminAuditLog from "@/components/admin/AdminAuditLog";
 import AdminSiteContent from "@/components/admin/AdminSiteContent";
 import AdminStaff from "@/components/admin/AdminStaff";
 import AdminLogin from "@/components/admin/AdminLogin";
+import WaiterPanel from "@/components/admin/WaiterPanel";
 import { useStaffRole, ROLE_LABELS } from "@/hooks/useStaffRole";
 
 const tabs = [
@@ -64,7 +65,9 @@ const AdminDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { role, isAdmin, can, loading: roleLoading, error: accessError, retry } = useStaffRole();
   const [pendingCounts, setPendingCounts] = useState<{ kitchen: number; bar: number }>({ kitchen: 0, bar: 0 });
-  const visibleTabs = tabs.filter((t) => can(t.key));
+  const visibleTabs = tabs.filter((t) => can(t.key)).map((tab) => role === "waiter"
+    ? { ...tab, label: ({ orders: "My Orders", rooms: "Room Service", tables: "Restaurant Tables" } as Record<string, string>)[tab.key] || tab.label }
+    : tab);
   const fallbackTab = visibleTabs[0]?.key || "overview";
   const requestedTab = searchParams.get("tab") || "";
   const activeTab = requestedTab && can(requestedTab) ? requestedTab : fallbackTab;
@@ -138,7 +141,12 @@ const AdminDashboard = () => {
     </div>
   );
 
-  const setTab = (key: string) => setSearchParams({ tab: key });
+  const setTab = (key: string) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.set("tab", key);
+    next.delete("service_source");
+    return next;
+  });
 
   const getBadgeCount = (key: string): number | null => {
     if (key === "kitchen" && pendingCounts.kitchen > 0) return pendingCounts.kitchen;
@@ -147,6 +155,9 @@ const AdminDashboard = () => {
   };
 
   const renderContent = () => {
+    if (role === "waiter" && ["orders", "tables", "rooms"].includes(activeTab)) {
+      return <WaiterPanel view={activeTab as "orders" | "tables" | "rooms"} />;
+    }
     switch (activeTab) {
       case "orders": return <AdminOrders />;
       case "kitchen": return <AdminKitchen />;

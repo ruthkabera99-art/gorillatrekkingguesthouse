@@ -11,13 +11,14 @@ const OrderStepper = ({ order }: Props) => {
   };
   const rank: Record<string, number> = { pending: 0, preparing: 1, ready: 2, delivered: 3 };
   const r = rank[order.status] ?? 0;
+  const allItemsReady = items.length > 0 && items.every((i: any) => ["ready", "delivered"].includes(i.status));
   const paid = order.payment_status === "paid" || order.payment_status === "charged_to_room";
 
   const steps = [
     { label: "Placed", done: true },
     ...(dept("kitchen").length ? [{ label: "Kitchen", done: r >= 2 || doneDept("kitchen"), active: r === 1 }] : []),
     ...(dept("bar").length ? [{ label: "Bar", done: r >= 2 || doneDept("bar"), active: r === 1 }] : []),
-    { label: "Ready", done: r >= 2 },
+    { label: "Ready", done: r >= 2 || allItemsReady },
     { label: "Delivered", done: r >= 3 },
     { label: order.payment_status === "charged_to_room" ? "On room bill" : "Paid", done: paid },
   ];
